@@ -250,4 +250,25 @@ const k=Math.min(w/1600,h/900);r.style.setProperty('--k',k);r.style.setProperty(
 for(const [v,q] of [['--wr','.window img'],['--sr','.scene img']]){const i=document.querySelector(q);if(i.naturalWidth)r.style.setProperty(v,i.naturalWidth/i.naturalHeight)}}
 addEventListener('resize',fit);addEventListener('load',fit);fit()})();
 </script>
+<style id="fulllight">
+/* light spreading over the whole 16:9 screen */
+#light{display:none}
+html.wide #light{display:block;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20;mix-blend-mode:soft-light}
+#light i{position:absolute;left:var(--lx);top:var(--ly);width:var(--ld);height:var(--ld);margin:calc(var(--ld)/-2) 0 0 calc(var(--ld)/-2);border-radius:50%}
+#light .rays{background:repeating-conic-gradient(from 0deg,rgba(255,250,225,0) 0deg,rgba(255,250,225,.95) 5deg,rgba(255,250,225,0) 11deg,rgba(255,250,225,0) 18deg);-webkit-mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.35) 100%);mask:radial-gradient(closest-side,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.35) 100%);animation:turn 6s ease-in-out infinite alternate}
+#light .core{background:radial-gradient(closest-side,rgba(255,252,235,.95),rgba(255,230,165,.55) 35%,rgba(255,220,150,.25) 70%,transparent);animation:glow 3s ease-in-out infinite alternate}
+#light .wave{background:radial-gradient(closest-side,transparent 66%,rgba(255,252,230,.95) 82%,transparent 98%);opacity:0;animation:wave 6s linear infinite}
+#light .wave:nth-of-type(4){animation-delay:2s}#light .wave:nth-of-type(5){animation-delay:4s}
+@keyframes turn{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes wave{0%{transform:scale(.03);opacity:0}12%{opacity:1}100%{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#light i{animation:none!important}}
+</style>
+<div id="light" aria-hidden="true"><i class="rays"></i><i class="core"></i><i class="wave"></i><i class="wave"></i><i class="wave"></i></div>
+<script>
+(()=>{const l=document.getElementById('light'),w=document.querySelector('.window img');
+function place(){const r=w.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.04;
+l.style.setProperty('--lx',x+'px');l.style.setProperty('--ly',y+'px');
+l.style.setProperty('--ld',2*Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px')}
+addEventListener('resize',place);addEventListener('load',place);w.addEventListener('load',place);place()})();
+</script>
 </body></html>
