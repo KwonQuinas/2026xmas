@@ -147,8 +147,12 @@ const label=()=>{b.style.opacity=a.paused?.55:1;b.style.textDecoration=a.paused?
 a.onplay=a.onpause=label;
 const play=()=>a.play().catch(label);
 b.onclick=()=>{if(a.paused){off=false;play()}else{off=true;a.pause()}};
-document.addEventListener('click',e=>{if(!off&&a.paused&&e.target!==b)play()},true);
-play()})();
+['click','touchend','keydown'].forEach(n=>document.addEventListener(n,e=>{if(!off&&a.paused&&e.target!==b)play()},true));
+let cover;const uncover=()=>{if(cover){cover.remove();cover=null}};a.addEventListener('playing',uncover);
+a.play().catch(err=>{label();if(err.name!=='NotAllowedError')return;
+cover=document.createElement('button');cover.type='button';cover.id='cover';cover.innerHTML='<span>♪<br>화면을 터치하면<br>시작합니다</span>';
+cover.style.cssText='position:fixed;inset:0;z-index:50;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(38,32,25,.82);color:#f1e2c6;font:inherit;font-size:24px;line-height:1.9;text-align:center';
+cover.onclick=()=>{play();uncover()};document.body.appendChild(cover)})})();
 </script>
 <style>
 .march{position:fixed;left:0;right:0;height:62px;z-index:5;pointer-events:none;overflow:hidden;background-size:784px}
